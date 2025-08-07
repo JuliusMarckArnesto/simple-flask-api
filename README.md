@@ -4,7 +4,7 @@ A simple CRUD Library for managing and collecting book's data. Allowing the user
 * Modified the Retrival, Update of data and added a Delete route in line with RESTful API
 * Search character for Author, Title and Published [Year]
 * Implemented Swagger documentation
-* (partially functioning user interface)
+* (partially functioning UI for dynamic testing)
 ### Swagger documentations:
 ```http://localhost:5000/apidocs```
 
