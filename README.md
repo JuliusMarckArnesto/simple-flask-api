@@ -1,27 +1,40 @@
 # Simple Flask API
-
-This project presents a simple REST API with Python and Flask to retrieve book data from a Sqlite3 database.
+A simple CRUD Library for managing and collecting book's data. Allowing the user to create, retrive, update, delete data for intended purpose. Using Flask with Python integrated with RESTful API and sqLite3 database for the storing data.
+## Changes and Features
+* Modified the Retrival, Update of data and added a Delete route in line with RESTful API
+* Search character for Author, Title and Published [Year]
+* Implemented Swagger documentation
+* (partially functioning user interface)
+### Swagger documentations:
+```http://localhost:5000/apidocs```
 
 ### How to use
+prefered
+* python 3.9
 
 1. Clone this project
-2. run ```pip install pipenv```
-3. run ```pipenv install```
-4. run ```python api.py```
+2. run ```pip install pipenv```- create the environment folder
+3. ```pipenv shell``` - activate the environment, type ```exit``` to exit
+4. run ```pipenv install```also ```pip install requirements.txt```
+5. run ```python app.py```
 
 ### API request examples:
 To access the data, just open the browser and access the API as the examples below.
 
-Get all books:
+Open Interface:
+```http://127.0.0.1:5000/admin```
 
-``` http://127.0.0.1:5000/api/v2/resources/books/all```
+Get all books:
+```http://127.0.0.1:5000/books```
 
 Get books were the author is *Connie Willis*
-
-```http://127.0.0.1:5000/api/v2/resources/books?author=Connie+Willis```
+```http://127.0.0.1:/books/find/?author=Connie+Willis```
 
 Get books published in 2010
+```http://127.0.0.1:5000/books/find/?published=2010```
 
-``` http://127.0.0.1:5000/api/v2/resources/books?published=2010```
+Post:
+```http://127.0.0.1:5000/books/add```
 
-A running version of this API can be found [here](https://simpleflaskapi-cpatrickalves.herokuapp.com/).
+Update and Delete:
+```http://127.0.0.1:5000/books/<int:id>```
