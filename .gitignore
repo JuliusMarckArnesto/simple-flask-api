@@ -132,3 +132,9 @@ dmypy.json
 #app 1
 app1.py
 new.py
+app_swagger_doc.py
+
+
+#.gitignore
+.gitignore.git
+*.gitignore

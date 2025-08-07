@@ -6,8 +6,10 @@ This project presents a simple REST API with Python and Flask to retrieve book d
 
 1. Clone this project
 2. run ```pip install pipenv```
-3. run ```pipenv install```
-4. run ```python api.py```
+3. run ```pipenve shell```
+4. run ```pipenv install```
+5. run ```pip install -r requirements.txt```
+6. run ```python api.py```
 
 ### API request examples:
 To access the data, just open the browser and access the API as the examples below.

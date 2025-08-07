@@ -2,15 +2,17 @@ from flask import Flask, jsonify, request, send_file, make_response
 from flask_cors import CORS
 import sqlite3
 import os
+from flasgger import Swagger
+# http://localhost:5000/apidocs
 
 # Init app
 app = Flask(__name__)
 CORS(app)
-
+swagger = Swagger(app)
 # App interface
 @app.route('/admin', methods=['GET'])
-def admin_interface():
-    return send_file('library.html')  # Fixed: removed variable reference
+def user_interface():
+    return send_file('book_profile.html')  # Fixed: removed variable reference
     
 def dict_factory(cursor, row):
     d = {}
@@ -28,6 +30,30 @@ def db_connection():
 # Get all books
 @app.route('/books', methods=['GET'])
 def get_all_books():
+    """
+    Get All Books
+    ---
+    tags:
+      - Books
+    responses:
+      200:
+        description: A list of all books
+        schema:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+              author:
+                type: string
+              published:
+                type: string
+              first_sentence:
+                type: string
+    """
     conn = db_connection()
     cur = conn.cursor()
     all_books = cur.execute('SELECT * FROM books').fetchall()
@@ -37,15 +63,96 @@ def get_all_books():
 # Authors name sort
 @app.route('/authors', methods=['GET'])
 def filter_authors():
+    """
+    Get All Books Sorted by Author
+    ---
+    tags:
+      - Books
+    summary: List all books ordered by author name
+    description: Returns a list of books with their author, title, first sentence, and published year, sorted alphabetically by author.
+    responses:
+      200:
+        description: A list of books sorted by author
+        schema:
+          type: array
+          items:
+            type: object
+            properties:
+              author:
+                type: string
+              title:
+                type: string
+              first_sentence:
+                type: string
+              published:
+                type: string
+      500:
+        description: Internal server error
+    """
     conn = db_connection()
     cur = conn.cursor()
-    authors = cur.execute('SELECT author, title, first_sentence, published FROM books ORDER BY author ASC').fetchall()
-    conn.close()  # Fixed: typo in 'conn.close()'
+    authors = cur.execute(
+        'SELECT author, title, first_sentence, published FROM books ORDER BY author ASC'
+    ).fetchall()
+    conn.close()
     return make_response(jsonify(authors), 200)
+
     
 # For query search with partial matching
 @app.route('/books/find/', methods=['GET'])
 def search_arg():
+    """
+    Search Books
+    ---
+    tags:
+      - Books
+    parameters:
+      - name: title
+        in: query
+        type: string
+        required: false
+        description: Filter by book title (partial match)
+      - name: author
+        in: query
+        type: string
+        required: false
+        description: Filter by author name (partial match)
+      - name: published
+        in: query
+        type: string
+        required: false
+        description: Filter by exact published year or date
+    responses:
+      200:
+        description: A list of books matching the filters
+        schema:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+              author:
+                type: string
+              published:
+                type: string
+              first_sentence:
+                type: string
+      400:
+        description: Missing required filter parameters
+      500:
+        description: Internal server error
+    """
+    query_parameters = request.args
+    
+    title = query_parameters.get('title')
+    author = query_parameters.get('author')
+    published = query_parameters.get('published')
+    
+    if not(title or published or author):
+        return jsonify({"error": "At least one filter parameter is required"}), 400
     query_parameters = request.args  # Fixed: typo in 'request.args'
     
     title = query_parameters.get('title')
@@ -86,6 +193,40 @@ def search_arg():
 # Insert book profile
 @app.route('/books/add', methods=['POST'])
 def add_book():
+    """
+    Add a New Book
+    ---
+    tags:
+      - Books
+    consumes:
+      - application/json
+    parameters:
+      - in: body
+        name: book
+        schema:
+          type: object
+          required:
+            - title
+            - author
+            - published
+            - first_sentence
+          properties:
+            title:
+              type: string
+            author:
+              type: string
+            published:
+              type: string
+            first_sentence:
+              type: string
+    responses:
+      201:
+        description: Book added successfully
+      400:
+        description: Invalid input
+    """
+    # ... (same logic)
+
     # Check if request contains JSON
     if not request.is_json:
         return jsonify({"error": "Content-Type must be application/json"}), 400
@@ -130,6 +271,25 @@ def add_book():
 # Fixed delete book endpoint
 @app.route("/books/<int:id>", methods=["DELETE"])
 def delete_book(id):
+    """
+    Delete a Book
+    ---
+    tags:
+      - Books
+    parameters:
+      - name: id
+        in: path
+        type: integer
+        required: true
+        description: ID of the book to delete
+    responses:
+      200:
+        description: Book deleted successfully
+      404:
+        description: Book not found
+    """
+    # ... (same logic)
+
     try:
         conn = db_connection()
         cur = conn.cursor()
@@ -157,6 +317,62 @@ def delete_book(id):
 # Update book endpoint
 @app.route("/books/<int:id>", methods=["PUT"])
 def update_book(id):
+    """
+    Update a Book
+    ---
+    tags:
+      - Books
+    consumes:
+      - application/json
+    parameters:
+      - name: id
+        in: path
+        type: integer
+        required: true
+        description: ID of the book to update
+      - in: body
+        name: body
+        required: true
+        description: Fields to update (at least one)
+        schema:
+          type: object
+          properties:
+            title:
+              type: string
+            author:
+              type: string
+            published:
+              type: string
+            first_sentence:
+              type: string
+    responses:
+      200:
+        description: Book updated successfully
+        schema:
+          type: object
+          properties:
+            message:
+              type: string
+            book:
+              type: object
+              properties:
+                id:
+                  type: integer
+                title:
+                  type: string
+                author:
+                  type: string
+                published:
+                  type: string
+                first_sentence:
+                  type: string
+      400:
+        description: Bad request (no valid fields or wrong content type)
+      404:
+        description: Book not found
+      500:
+        description: Internal server error
+    """
     if not request.is_json:
         return jsonify({"error": "Content-Type must be application/json"}), 400
 
@@ -206,6 +422,70 @@ def update_book(id):
 # Advanced search endpoint with multiple options
 @app.route('/books/search', methods=['GET'])
 def advanced_search():
+    """
+    Search Books with Multiple Filters
+    ---
+    tags:
+      - Books
+    summary: Search for books by title, author, published year, or a year range
+    description: >
+      Returns books that match one or more of the following filters:
+      partial match on title and author, exact published year, or a range between year_from and year_to.
+    parameters:
+      - name: title
+        in: query
+        type: string
+        required: false
+        description: Partial match for book title
+      - name: author
+        in: query
+        type: string
+        required: false
+        description: Partial match for author name
+      - name: published
+        in: query
+        type: string
+        required: false
+        description: Exact published year
+      - name: year_from
+        in: query
+        type: string
+        required: false
+        description: Start of published year range (inclusive)
+      - name: year_to
+        in: query
+        type: string
+        required: false
+        description: End of published year range (inclusive)
+    responses:
+      200:
+        description: A list of books that match the filter criteria
+        schema:
+          type: object
+          properties:
+            count:
+              type: integer
+              example: 2
+            results:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  title:
+                    type: string
+                  author:
+                    type: string
+                  published:
+                    type: string
+                  first_sentence:
+                    type: string
+      400:
+        description: No filter parameters were provided
+      500:
+        description: Internal server error
+    """
     query_parameters = request.args
     
     title = query_parameters.get('title')
